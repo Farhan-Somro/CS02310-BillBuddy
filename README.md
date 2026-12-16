@@ -27,6 +27,9 @@ expenses, see who owes whom, and settle up with the fewest possible payments. Da
   login state on start.
 - **Groups** — create groups (e.g. "Flat 302 Johar Town") with member names; edit or delete them (deleting a group
   also deletes its expenses).
+- **Shared groups** — every group has a 6-character invite code. Share it from the app (WhatsApp, SMS, …);
+  roommates enter it under *Groups → Join group*, pick which member they are, and from then on everyone sees the same
+  expenses and balances live on their own phone. The owner can delete the group; other members can leave it.
 - **Expenses (full CRUD)** — add, view details, edit and delete expenses with amount, title, category, payer,
   people in the split, date and notes. Delete always asks for confirmation.
 - **List, search and filter** — live list (RecyclerView + CardView) with text search, category chips and
@@ -57,7 +60,7 @@ expenses, see who owes whom, and settle up with the fewest possible payments. Da
 
 - Android Studio, Java 11, Gradle (Kotlin DSL), min SDK 24 / target SDK 34
 - Material Components 1.11 (Material 3), RecyclerView, CardView, Glide 4.16
-- Firebase Authentication, Cloud Firestore (`users`, `groups`, `expenses`), Realtime Database (`feedback`)
+- Firebase Authentication, Cloud Firestore (`users`, `groups`, `expenses`, `invites`), Realtime Database (`feedback`)
 - SharedPreferences (`BillBuddyPrefs` session, `BillBuddySettings` currency)
 - Security rules: [`firestore.rules`](firestore.rules) and [`database.rules.json`](database.rules.json)
 - JUnit tests for the balance maths: `app/src/test/.../BalanceCalculatorTest.java`
@@ -71,6 +74,7 @@ app/src/main/java/com/example/billbuddy/
   AddExpenseActivity, ExpenseDetailsActivity, AddGroupActivity, EditGroupActivity
   ExpenseAdapter, GroupAdapter            (RecyclerView)
   Expense, Group, User                    (models)
+  JoinGroupActivity, SharedData           (shared groups: join by code, live shared data)
   BalanceCalculator, UiUtils              (logic and helpers)
 docs/                                     (document, slides, diagrams, screenshots and their build scripts)
 ```
@@ -90,6 +94,12 @@ docs/                                     (document, slides, diagrams, screensho
    ./gradlew testDebugUnitTest    # unit tests
    ```
 5. Sign up with any email and password, create a group, then add expenses.
+6. To share a group: open it with the ✏️ button, tap **Share** next to the invite code, and have your roommate enter
+   the code under **Groups → Join group** on their phone.
+
+## Download
+
+The latest APK is on the [Releases page](https://github.com/Farhan-Somro/CS02310-BillBuddy/releases/latest).
 
 ## Screenshots
 
@@ -101,6 +111,8 @@ docs/                                     (document, slides, diagrams, screensho
 | Details | Add expense | Delete confirm | Groups |
 | ![](docs/screenshots/12_edit_group.png) | ![](docs/screenshots/13_balances.png) | ![](docs/screenshots/14_settle_dialog.png) | ![](docs/screenshots/15_profile.png) |
 | Edit group | Balances | Mark paid | Profile |
+| ![](docs/screenshots/16_invite_code.png) | ![](docs/screenshots/17_share_sheet.png) | ![](docs/screenshots/18_join_group.png) | |
+| Invite code | Share invite | Join group | |
 
 ## Documents
 
