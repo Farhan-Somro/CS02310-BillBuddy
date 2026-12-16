@@ -27,12 +27,33 @@
                 android:text="Households &amp; trips"
                 android:textAppearance="@style/Text.BillBuddy.HeaderSubtitle" />
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Your groups"
-                android:textAppearance="@style/Text.BillBuddy.HeaderTitle" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Your groups"
+                    android:textAppearance="@style/Text.BillBuddy.HeaderTitle" />
+
+                <!-- Join a group someone shared with you -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnJoinGroup"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="44dp"
+                    android:text="Join group"
+                    android:textAllCaps="false"
+                    android:textStyle="bold"
+                    app:icon="@drawable/ic_group_add"
+                    app:iconSize="18dp" />
+            </LinearLayout>
         </LinearLayout>
 
         <FrameLayout
@@ -78,6 +99,14 @@
                     android:gravity="center"
                     android:text="Create a group for your flat or trip, then start adding expenses."
                     android:textAppearance="@style/Text.BillBuddy.Caption" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnJoinEmpty"
+                    style="@style/Widget.BillBuddy.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Have an invite code? Join a group" />
             </LinearLayout>
         </FrameLayout>
     </LinearLayout>

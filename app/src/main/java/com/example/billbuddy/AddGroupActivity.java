@@ -8,8 +8,6 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.auth.FirebaseAuth;
@@ -98,22 +96,50 @@ public class AddGroupActivity extends AppCompatActivity {
 
         Group group = new Group(groupId, groupName, memberList, currentUid, System.currentTimeMillis());
 
-        db.collection("groups").document(groupId)
-                .set(group)
-                .addOnSuccessListener(new OnSuccessListener<Void>() {
-                    @Override
-                    public void onSuccess(Void aVoid) {
-                        Toast.makeText(AddGroupActivity.this, "Group created successfully!", Toast.LENGTH_SHORT).show();
-                        finish();
+        // Sharing: the creator is the first account in the group, linked to their own name if it is listed
+        List<String> uids = new ArrayList<>();
+        uids.add(currentUid);
+        group.setMemberUids(uids);
+        String myFirstName = UiUtils.currentUserName(this).trim().split("\\s+")[0];
+        for (String m : memberList) {
+            if (m.equalsIgnoreCase(myFirstName)) {
+                java.util.Map<String, String> links = new java.util.HashMap<>();
+                links.put(currentUid, m);
+                group.setMemberLinks(links);
+                break;
+            }
+        }
+        createWithUniqueCode(group, 0);
+    }
+
+    /** Picks an unused invite code, saves the group, then saves invites/{code}. */
+    private void createWithUniqueCode(Group group, int attempt) {
+        String code = Group.newInviteCode();
+        db.collection("invites").document(code).get()
+                .addOnSuccessListener(existing -> {
+                    if (existing.exists() && attempt < 5) {
+                        createWithUniqueCode(group, attempt + 1); // extremely rare collision
+                        return;
                     }
+                    group.setInviteCode(code);
+                    db.collection("groups").document(group.getId()).set(group)
+                            .continueWithTask(t -> {
+                                if (!t.isSuccessful() && t.getException() != null) throw t.getException();
+                                return SharedData.writeInvite(db, code, group);
+                            })
+                            .addOnSuccessListener(unused -> {
+                                Toast.makeText(this, "Group created! Share code " + code + " with your roommates",
+                                        Toast.LENGTH_LONG).show();
+                                finish();
+                            })
+                            .addOnFailureListener(this::onCreateFailed);
                 })
-                .addOnFailureListener(new OnFailureListener() {
-                    @Override
-                    public void onFailure(@NonNull Exception e) {
-                        btnSaveGroup.setEnabled(true);
-                        Toast.makeText(AddGroupActivity.this, "Failed to create group: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                    }
-                });
+                .addOnFailureListener(this::onCreateFailed);
+    }
+
+    private void onCreateFailed(@NonNull Exception e) {
+        btnSaveGroup.setEnabled(true);
+        Toast.makeText(this, "Failed to create group: " + e.getMessage(), Toast.LENGTH_LONG).show();
     }
 
     static boolean containsIgnoreCase(List<String> list, String value) {

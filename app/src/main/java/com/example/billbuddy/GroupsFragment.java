@@ -1,5 +1,6 @@
 package com.example.billbuddy;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -14,30 +15,22 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.EventListener;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.FirebaseFirestoreException;
-import com.google.firebase.firestore.ListenerRegistration;
-import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * GroupsFragment lists all roommate groups with real-time updates from Firestore.
+ * GroupsFragment lists every group the user belongs to — their own and ones shared with them —
+ * with real-time updates from Firestore.
  */
 public class GroupsFragment extends Fragment implements GroupAdapter.OnGroupClickListener {
 
     private RecyclerView rvGroups;
     private View tvEmptyGroups;
-    private ExtendedFloatingActionButton fabAddGroup;
 
     private GroupAdapter adapter;
-    private List<Group> groupList;
-
-    private FirebaseFirestore db;
-    private ListenerRegistration groupsListener;
+    private final List<Group> groupList = new ArrayList<>();
+    private SharedData data;
 
     public GroupsFragment() {
         // Required empty constructor
@@ -49,70 +42,44 @@ public class GroupsFragment extends Fragment implements GroupAdapter.OnGroupClic
                              @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_groups, container, false);
 
-        db = FirebaseFirestore.getInstance();
-        groupList = new ArrayList<>();
-
         rvGroups = view.findViewById(R.id.rvGroups);
         tvEmptyGroups = view.findViewById(R.id.tvEmptyGroups);
-        fabAddGroup = view.findViewById(R.id.fabAddGroup);
+        ExtendedFloatingActionButton fabAddGroup = view.findViewById(R.id.fabAddGroup);
 
         rvGroups.setLayoutManager(new LinearLayoutManager(getContext()));
         adapter = new GroupAdapter(groupList, this);
         rvGroups.setAdapter(adapter);
 
-        fabAddGroup.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(getActivity(), AddGroupActivity.class);
-                startActivity(intent);
-            }
-        });
+        fabAddGroup.setOnClickListener(v -> startActivity(new Intent(getActivity(), AddGroupActivity.class)));
+        view.findViewById(R.id.btnJoinGroup).setOnClickListener(v ->
+                startActivity(new Intent(getActivity(), JoinGroupActivity.class)));
+        view.findViewById(R.id.btnJoinEmpty).setOnClickListener(v ->
+                startActivity(new Intent(getActivity(), JoinGroupActivity.class)));
 
         listenForGroups();
-
         return view;
     }
 
-    /**
-     * Listens for real-time changes in Firestore "groups" collection.
-     */
+    /** Live list of groups where the signed-in account is in memberUids. */
     private void listenForGroups() {
-        // Only show groups that belong to the signed-in user
-        groupsListener = db.collection("groups")
-                .whereEqualTo("createdBy", UiUtils.currentUid())
-                .addSnapshotListener(new EventListener<QuerySnapshot>() {
-                    @Override
-                    public void onEvent(@Nullable QuerySnapshot value, @Nullable FirebaseFirestoreException error) {
-                        if (!isAdded()) return;
-                        if (error != null) {
-                            if (getContext() != null) {
-                                Toast.makeText(getContext(), "Error loading groups: " + error.getMessage(), Toast.LENGTH_SHORT).show();
-                            }
-                            return;
-                        }
+        data = new SharedData(new SharedData.Listener() {
+            @Override
+            public void onData(List<Group> groups, List<Expense> expenses) {
+                if (!isAdded()) return;
+                groupList.clear();
+                groupList.addAll(groups);
+                adapter.updateList(groupList);
+                boolean empty = groupList.isEmpty();
+                tvEmptyGroups.setVisibility(empty ? View.VISIBLE : View.GONE);
+                rvGroups.setVisibility(empty ? View.GONE : View.VISIBLE);
+            }
 
-                        groupList.clear();
-                        if (value != null) {
-                            for (DocumentSnapshot doc : value.getDocuments()) {
-                                Group group = doc.toObject(Group.class);
-                                if (group != null) {
-                                    groupList.add(group);
-                                }
-                            }
-                        }
-
-                        java.util.Collections.sort(groupList, (a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
-                        adapter.updateList(groupList);
-
-                        if (groupList.isEmpty()) {
-                            tvEmptyGroups.setVisibility(View.VISIBLE);
-                            rvGroups.setVisibility(View.GONE);
-                        } else {
-                            tvEmptyGroups.setVisibility(View.GONE);
-                            rvGroups.setVisibility(View.VISIBLE);
-                        }
-                    }
-                });
+            @Override
+            public void onError(String message) {
+                if (isAdded()) Toast.makeText(getContext(), "Error loading groups: " + message, Toast.LENGTH_SHORT).show();
+            }
+        });
+        data.start();
     }
 
     @Override
@@ -125,18 +92,34 @@ public class GroupsFragment extends Fragment implements GroupAdapter.OnGroupClic
 
     @Override
     public void onGroupEditClick(Group group) {
-        // Open EditGroupActivity when edit icon is tapped
         Intent intent = new Intent(getActivity(), EditGroupActivity.class);
         intent.putExtra("group", group);
         startActivity(intent);
     }
 
     @Override
+    public void onGroupShareClick(Group group) {
+        shareInvite(requireContext(), group);
+    }
+
+    /** Opens Android's share sheet (WhatsApp, SMS, …) with the group's invite code. */
+    public static void shareInvite(Context ctx, Group group) {
+        if (group.getInviteCode() == null) {
+            Toast.makeText(ctx, "Invite code is being created, try again in a moment", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String text = "Join my group \"" + group.getName() + "\" on BillBuddy to split our bills.\n\n"
+                + "Open BillBuddy → Groups → Join and enter this code:\n" + group.getInviteCode();
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("text/plain");
+        send.putExtra(Intent.EXTRA_SUBJECT, "BillBuddy invite: " + group.getName());
+        send.putExtra(Intent.EXTRA_TEXT, text);
+        ctx.startActivity(Intent.createChooser(send, "Share invite code"));
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
-        // Detach Firestore snapshot listener to avoid memory leaks
-        if (groupsListener != null) {
-            groupsListener.remove();
-        }
+        if (data != null) data.stop();
     }
 }

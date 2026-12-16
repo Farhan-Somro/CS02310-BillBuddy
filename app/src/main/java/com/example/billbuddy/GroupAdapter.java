@@ -29,6 +29,8 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.GroupViewHol
         void onGroupClick(Group group);
 
         void onGroupEditClick(Group group);
+
+        void onGroupShareClick(Group group);
     }
 
     /**
@@ -76,13 +78,14 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.GroupViewHol
     public static class GroupViewHolder extends RecyclerView.ViewHolder {
 
         private TextView tvGroupName, tvGroupMembers, tvGroupCount, tvGroupAvatar;
-        private ImageButton ivEditGroup;
+        private ImageButton ivEditGroup, ivShareGroup;
 
         public GroupViewHolder(@NonNull View itemView) {
             super(itemView);
             tvGroupName = itemView.findViewById(R.id.tvGroupName);
             tvGroupMembers = itemView.findViewById(R.id.tvGroupMembers);
             ivEditGroup = itemView.findViewById(R.id.ivEditGroup);
+            ivShareGroup = itemView.findViewById(R.id.ivShareGroup);
             tvGroupCount = itemView.findViewById(R.id.tvGroupCount);
             tvGroupAvatar = itemView.findViewById(R.id.tvGroupAvatar);
         }
@@ -100,7 +103,9 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.GroupViewHol
             tvGroupAvatar.setBackgroundTintList(ColorStateList.valueOf(UiUtils.colorFor(group.getName())));
 
             int count = group.getMembers() != null ? group.getMembers().size() : 0;
-            tvGroupCount.setText(count + (count == 1 ? " member" : " members"));
+            int accounts = group.accountCount();
+            String shared = accounts > 1 ? " · shared with " + (accounts - 1) + (accounts == 2 ? " person" : " people") : "";
+            tvGroupCount.setText(count + (count == 1 ? " member" : " members") + shared);
             tvGroupMembers.setText(count > 0 ? TextUtils.join(", ", group.getMembers()) : "No members");
 
             itemView.setOnClickListener(new View.OnClickListener() {
@@ -110,6 +115,10 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.GroupViewHol
                         listener.onGroupClick(group);
                     }
                 }
+            });
+
+            ivShareGroup.setOnClickListener(v -> {
+                if (listener != null) listener.onGroupShareClick(group);
             });
 
             ivEditGroup.setOnClickListener(new View.OnClickListener() {
