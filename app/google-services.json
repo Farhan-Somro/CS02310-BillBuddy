@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "727622121739",
+    "firebase_url": "https://billbuddy-23ecc-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "billbuddy-23ecc",
+    "storage_bucket": "billbuddy-23ecc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:727622121739:android:107e32b7b3f8664cd24a0e",
+        "android_client_info": {
+          "package_name": "com.example.billbuddy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA6jstKbYOxWn2ZtAlI47kI3NkNOmlOz0o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
