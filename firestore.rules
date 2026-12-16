@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// BillBuddy security rules: every document is owned by the signed-in user who created it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function ownsExisting() { return signedIn() && resource.data.createdBy == request.auth.uid; }
+    function ownsNew() { return signedIn() && request.resource.data.createdBy == request.auth.uid; }
+
+    // User profile: only the user themselves
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Groups and expenses: only the creator, and ownership can't be changed
+    match /groups/{groupId} {
+      allow read, delete: if ownsExisting();
+      allow create: if ownsNew();
+      allow update: if ownsExisting() && ownsNew();
+    }
+
+    match /expenses/{expenseId} {
+      allow read, delete: if ownsExisting();
+      allow create: if ownsNew() && request.resource.data.amount is number
+                    && request.resource.data.amount > 0;
+      allow update: if ownsExisting() && ownsNew() && request.resource.data.amount is number
+                    && request.resource.data.amount > 0;
+    }
+
+    // Feedback: signed-in users can submit, nobody can read it from the app
+    match /feedback/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.message is string
+                    && request.resource.data.message.size() <= 500;
+    }
+  }
+}
