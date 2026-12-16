@@ -19,9 +19,6 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -48,7 +45,7 @@ public class ExpensesFragment extends Fragment implements ExpenseAdapter.OnExpen
     private String query = "";
     private String categoryFilter = FILTER_ALL;
 
-    private ListenerRegistration listener;
+    private SharedData listener;
 
     public ExpensesFragment() {
     }
@@ -121,31 +118,32 @@ public class ExpensesFragment extends Fragment implements ExpenseAdapter.OnExpen
         });
     }
 
+    /** Expenses of every group the user belongs to, including groups shared with them. */
     private void listenForExpenses() {
-        listener = FirebaseFirestore.getInstance().collection("expenses")
-                .whereEqualTo("createdBy", UiUtils.currentUid())
-                .addSnapshotListener((value, error) -> {
-                    if (!isAdded()) return;
-                    progress.setVisibility(View.GONE);
-                    if (error != null) {
-                        Toast.makeText(getContext(), "Couldn't load expenses: " + error.getMessage(), Toast.LENGTH_LONG).show();
-                        return;
-                    }
-                    allExpenses.clear();
-                    if (value != null) {
-                        for (DocumentSnapshot doc : value.getDocuments()) {
-                            Expense e = doc.toObject(Expense.class);
-                            if (e != null) allExpenses.add(e);
-                        }
-                    }
-                    // Newest first (by expense date, then creation time)
-                    Collections.sort(allExpenses, (a, b) -> {
-                        int c = Long.compare(b.getDate(), a.getDate());
-                        return c != 0 ? c : Long.compare(b.getCreatedAt(), a.getCreatedAt());
-                    });
-                    updateTotals();
-                    applyFilters();
+        listener = new SharedData(new SharedData.Listener() {
+            @Override
+            public void onData(List<Group> groups, List<Expense> expenses) {
+                if (!isAdded()) return;
+                progress.setVisibility(View.GONE);
+                allExpenses.clear();
+                allExpenses.addAll(expenses);
+                // Newest first (by expense date, then creation time)
+                Collections.sort(allExpenses, (a, b) -> {
+                    int c = Long.compare(b.getDate(), a.getDate());
+                    return c != 0 ? c : Long.compare(b.getCreatedAt(), a.getCreatedAt());
                 });
+                updateTotals();
+                applyFilters();
+            }
+
+            @Override
+            public void onError(String message) {
+                if (!isAdded()) return;
+                progress.setVisibility(View.GONE);
+                Toast.makeText(getContext(), "Couldn't load expenses: " + message, Toast.LENGTH_LONG).show();
+            }
+        });
+        listener.start();
     }
 
     private void updateTotals() {
@@ -207,6 +205,6 @@ public class ExpensesFragment extends Fragment implements ExpenseAdapter.OnExpen
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        if (listener != null) listener.remove();
+        if (listener != null) listener.stop();
     }
 }

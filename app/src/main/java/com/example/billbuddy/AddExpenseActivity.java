@@ -138,7 +138,7 @@ public class AddExpenseActivity extends AppCompatActivity {
 
     private void loadGroups() {
         String uid = UiUtils.currentUid();
-        db.collection("groups").whereEqualTo("createdBy", uid).get()
+        db.collection("groups").whereArrayContains("memberUids", uid).get()
                 .addOnSuccessListener(snapshot -> {
                     groups.clear();
                     for (DocumentSnapshot doc : snapshot.getDocuments()) {
@@ -192,7 +192,9 @@ public class AddExpenseActivity extends AppCompatActivity {
         if (paidBy != null) {
             selectedPaidBy = paidBy;
         } else if (selectedPaidBy == null || !members.contains(selectedPaidBy)) {
-            selectedPaidBy = members.isEmpty() ? null : members.get(0);
+            // Default payer: the member name linked to this account in a shared group, else the first member
+            String me = group.nameOf(UiUtils.currentUid());
+            selectedPaidBy = me != null && members.contains(me) ? me : (members.isEmpty() ? null : members.get(0));
         }
         actPaidBy.setText(selectedPaidBy != null ? selectedPaidBy : "", false);
 

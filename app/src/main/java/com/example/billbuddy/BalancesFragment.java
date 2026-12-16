@@ -17,9 +17,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -39,7 +37,7 @@ public class BalancesFragment extends Fragment {
     private LinearLayout containerMembers, containerSettle;
 
     private FirebaseFirestore db;
-    private ListenerRegistration groupsListener, expensesListener;
+    private SharedData data;
 
     private final List<Group> groups = new ArrayList<>();
     private final List<Expense> allExpenses = new ArrayList<>();
@@ -76,53 +74,36 @@ public class BalancesFragment extends Fragment {
         return view;
     }
 
+    /** Groups the user belongs to (own and shared) and all of their expenses, kept live. */
     private void listen() {
-        String uid = UiUtils.currentUid();
-        groupsListener = db.collection("groups").whereEqualTo("createdBy", uid)
-                .addSnapshotListener((value, error) -> {
-                    if (!isAdded()) return;
-                    if (error != null) {
-                        Toast.makeText(getContext(), "Couldn't load groups: " + error.getMessage(), Toast.LENGTH_LONG).show();
-                        return;
-                    }
-                    groups.clear();
-                    if (value != null) {
-                        for (DocumentSnapshot doc : value.getDocuments()) {
-                            Group g = doc.toObject(Group.class);
-                            if (g != null) groups.add(g);
-                        }
-                    }
-                    Collections.sort(groups, (a, b) -> Long.compare(b.getCreatedAt(), a.getCreatedAt()));
-                    List<String> names = new ArrayList<>();
-                    for (Group g : groups) names.add(g.getName());
-                    actGroup.setSimpleItems(names.toArray(new String[0]));
+        data = new SharedData(new SharedData.Listener() {
+            @Override
+            public void onData(List<Group> newGroups, List<Expense> expenses) {
+                if (!isAdded()) return;
+                groups.clear();
+                groups.addAll(newGroups);
+                List<String> names = new ArrayList<>();
+                for (Group g : groups) names.add(g.getName());
+                actGroup.setSimpleItems(names.toArray(new String[0]));
+                if (findGroup(selectedGroupId) == null && !groups.isEmpty()) {
+                    selectedGroupId = groups.get(0).getId();
+                }
+                Group sel = findGroup(selectedGroupId);
+                actGroup.setText(sel != null ? sel.getName() : "", false);
 
-                    if (findGroup(selectedGroupId) == null && !groups.isEmpty()) {
-                        selectedGroupId = groups.get(0).getId();
-                    }
-                    Group sel = findGroup(selectedGroupId);
-                    actGroup.setText(sel != null ? sel.getName() : "", false);
-                    groupsLoaded = true;
-                    render();
-                });
+                allExpenses.clear();
+                allExpenses.addAll(expenses);
+                groupsLoaded = true;
+                expensesLoaded = true;
+                render();
+            }
 
-        expensesListener = db.collection("expenses").whereEqualTo("createdBy", uid)
-                .addSnapshotListener((value, error) -> {
-                    if (!isAdded()) return;
-                    if (error != null) {
-                        Toast.makeText(getContext(), "Couldn't load expenses: " + error.getMessage(), Toast.LENGTH_LONG).show();
-                        return;
-                    }
-                    allExpenses.clear();
-                    if (value != null) {
-                        for (DocumentSnapshot doc : value.getDocuments()) {
-                            Expense e = doc.toObject(Expense.class);
-                            if (e != null) allExpenses.add(e);
-                        }
-                    }
-                    expensesLoaded = true;
-                    render();
-                });
+            @Override
+            public void onError(String message) {
+                if (isAdded()) Toast.makeText(getContext(), "Couldn't load balances: " + message, Toast.LENGTH_LONG).show();
+            }
+        });
+        data.start();
     }
 
     private Group findGroup(String id) {
@@ -254,7 +235,6 @@ public class BalancesFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        if (groupsListener != null) groupsListener.remove();
-        if (expensesListener != null) expensesListener.remove();
+        if (data != null) data.stop();
     }
 }
