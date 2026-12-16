@@ -10,3 +10,9 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+# BillBuddy: Firestore maps documents to these model classes by reflection
+# (field names, getters/setters and the no-arg constructor), so R8 must not rename or remove them.
+-keep class com.example.billbuddy.Expense { *; }
+-keep class com.example.billbuddy.Group { *; }
+-keep class com.example.billbuddy.User { *; }
+-keepattributes Signature, *Annotation*

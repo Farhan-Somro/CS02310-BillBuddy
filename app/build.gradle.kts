@@ -19,11 +19,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            // R8 shrinks and optimises the release APK; keep rules are in src/main/keepRules/rules.keep
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // Signed with the standard debug key so the APK installs for the demo without a private keystore
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
