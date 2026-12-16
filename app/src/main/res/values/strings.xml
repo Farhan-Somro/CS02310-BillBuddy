@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">BillBuddy</string>
+    <string name="tagline">Split bills. Stay friends.</string>
+    <string name="login_title">Welcome back 👋</string>
+    <string name="login_subtitle">Log in to manage your shared bills</string>
+    <string name="signup_title">Create account</string>
+    <string name="signup_subtitle">Start splitting bills with your roommates</string>
+    <string name="email_hint">Email address</string>
+    <string name="password_hint">Password</string>
+    <string name="confirm_password_hint">Confirm password</string>
+    <string name="name_hint">Full name</string>
+    <string name="btn_login">Log in</string>
+    <string name="btn_signup">Create account</string>
+    <string name="goto_signup">Don\'t have an account? <b>Sign up</b></string>
+    <string name="goto_login">Already have an account? <b>Log in</b></string>
+    <string name="nav_expenses">Expenses</string>
+    <string name="nav_groups">Groups</string>
+    <string name="nav_balances">Balances</string>
+    <string name="nav_profile">Profile</string>
+    <string name="back">Back</string>
+</resources>

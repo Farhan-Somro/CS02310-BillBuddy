@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand: indigo -> violet -->
+    <color name="brand_primary">#4F46E5</color>
+    <color name="brand_primary_dark">#3730A3</color>
+    <color name="brand_secondary">#8B5CF6</color>
+    <color name="brand_soft">#EEF2FF</color>
+    <color name="on_brand">#FFFFFF</color>
+    <color name="on_brand_muted">#D6D4FF</color>
+
+    <!-- Semantic -->
+    <color name="positive">#10B981</color>
+    <color name="positive_soft">#D1FAE5</color>
+    <color name="negative">#EF4444</color>
+    <color name="negative_soft">#FEE2E2</color>
+    <color name="warning">#F59E0B</color>
+
+    <!-- Surfaces & text -->
+    <color name="app_background">#F4F5FB</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#F1F2F8</color>
+    <color name="text_primary">#111827</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="divider">#E5E7EB</color>
+    <color name="nav_inactive">#9CA3AF</color>
+
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>
