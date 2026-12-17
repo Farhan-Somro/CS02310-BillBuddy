@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wave UI (Lab 4): two layered waves where the gradient hero meets the white form -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="64dp"
+    android:viewportWidth="360"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#33FFFFFF"
+        android:pathData="M0,30 C60,0 120,0 180,24 C240,48 300,48 360,20 V64 H0 Z" />
+    <path
+        android:fillColor="@color/surface"
+        android:pathData="M0,42 C70,14 130,18 190,38 C250,58 310,54 360,34 V64 H0 Z" />
+</vector>

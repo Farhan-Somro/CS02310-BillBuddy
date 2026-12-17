@@ -1,0 +1,133 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <style name="Base.Theme.Billbuddy" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorOnPrimary">@color/on_brand</item>
+        <item name="colorPrimaryContainer">@color/brand_soft</item>
+        <item name="colorOnPrimaryContainer">@color/brand_primary</item>
+        <item name="colorSecondary">@color/brand_secondary</item>
+        <item name="colorOnSecondary">@color/on_brand</item>
+        <item name="colorSecondaryContainer">@color/brand_soft</item>
+        <item name="colorOnSecondaryContainer">@color/brand_primary</item>
+        <item name="colorError">@color/negative</item>
+        <item name="android:colorBackground">@color/app_background</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/divider</item>
+        <item name="android:windowBackground">@color/app_background</item>
+
+        <item name="android:statusBarColor">@color/brand_primary</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+
+        <item name="textInputStyle">@style/Widget.BillBuddy.TextInput</item>
+        <item name="materialButtonStyle">@style/Widget.BillBuddy.Button</item>
+        <item name="materialCardViewStyle">@style/Widget.BillBuddy.Card</item>
+        <item name="chipStyle">@style/Widget.BillBuddy.Chip</item>
+    </style>
+
+    <style name="Theme.Billbuddy" parent="Base.Theme.Billbuddy" />
+
+    <!-- Full-bleed gradient screens (splash, auth) -->
+    <style name="Theme.Billbuddy.Gradient" parent="Theme.Billbuddy">
+        <item name="android:windowBackground">@drawable/bg_gradient_full</item>
+        <item name="android:navigationBarColor">@color/brand_secondary</item>
+    </style>
+
+    <!-- Login / sign-up: gradient top, white sheet reaching the bottom -->
+    <style name="Theme.Billbuddy.Auth" parent="Theme.Billbuddy.Gradient">
+        <item name="android:navigationBarColor">@color/surface</item>
+    </style>
+
+    <!-- ===== Widget styles ===== -->
+
+    <style name="Widget.BillBuddy.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxStrokeColor">@color/brand_primary</item>
+        <item name="startIconTint">@color/text_secondary</item>
+    </style>
+
+    <style name="Widget.BillBuddy.TextInput.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxStrokeColor">@color/brand_primary</item>
+        <item name="startIconTint">@color/text_secondary</item>
+    </style>
+
+    <!-- Dropdown that sits on the gradient header -->
+    <style name="Widget.BillBuddy.TextInput.Dropdown.OnBrand">
+        <item name="boxBackgroundColor">@color/surface</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+    </style>
+
+    <style name="Widget.BillBuddy.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">14dp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.BillBuddy.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">14dp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.BillBuddy.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.BillBuddy.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">1dp</item>
+        <item name="cardBackgroundColor">@color/surface</item>
+    </style>
+
+    <style name="Widget.BillBuddy.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/brand_soft</item>
+    </style>
+
+    <style name="Widget.BillBuddy.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipCornerRadius">20dp</item>
+    </style>
+
+    <!-- ===== Text appearances ===== -->
+
+    <style name="Text.BillBuddy.HeaderTitle" parent="">
+        <item name="android:textColor">@color/on_brand</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Text.BillBuddy.HeaderSubtitle" parent="">
+        <item name="android:textColor">@color/on_brand_muted</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Text.BillBuddy.SectionTitle" parent="">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Text.BillBuddy.Body" parent="">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="Text.BillBuddy.Caption" parent="">
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+</resources>
