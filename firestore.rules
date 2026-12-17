@@ -1,0 +1,106 @@
+rules_version = '2';
+
+// BillBuddy security rules.
+// A group can be shared: every account in its memberUids can read it and its expenses.
+// Joining works through an invite code stored in invites/{code}.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+
+    function groupDoc(groupId) {
+      return get(/databases/$(database)/documents/groups/$(groupId));
+    }
+    // True if the signed-in account is a member of the group
+    function isMember(groupId) {
+      return signedIn() && uid() in groupDoc(groupId).data.get('memberUids', []);
+    }
+
+    // User profile: only the user themselves
+    match /users/{userId} {
+      allow read, write: if signedIn() && uid() == userId;
+    }
+
+    match /groups/{groupId} {
+      // Members (and the creator of an old, not-yet-shared group) can read it.
+      allow read: if signedIn() && (uid() in resource.data.get('memberUids', [])
+                                    || resource.data.createdBy == uid());
+
+      // Create: you must be the creator and the only account in the group.
+      allow create: if signedIn()
+        && request.resource.data.createdBy == uid()
+        && request.resource.data.memberUids == [uid()];
+
+      // Members may edit the group, but cannot change who owns it or who belongs to it.
+      allow update: if isMemberOf(resource.data)
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.memberUids == resource.data.memberUids
+          && request.resource.data.inviteCode == resource.data.inviteCode
+        // Owner upgrading an old group to a shared one (adds inviteCode + themselves).
+        || (resource.data.createdBy == uid()
+          && !('memberUids' in resource.data)
+          && request.resource.data.memberUids == [uid()]
+          && request.resource.data.createdBy == uid())
+        // Anyone with the group id (from an invite) may JOIN: only adds their own uid / name.
+        || (signedIn() && joinOnly())
+        // A member may LEAVE: only removes their own uid / name.
+        || (isMemberOf(resource.data) && leaveOnly());
+
+      // Only the owner can delete the group.
+      allow delete: if signedIn() && resource.data.createdBy == uid();
+    }
+
+    function isMemberOf(data) {
+      return signedIn() && uid() in data.get('memberUids', []);
+    }
+    function changedOnlyMembership() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'memberLinks']);
+    }
+    function joinOnly() {
+      let before = resource.data.get('memberUids', []).toSet();
+      let after = request.resource.data.memberUids.toSet();
+      return changedOnlyMembership()
+        && !(uid() in before)
+        && after.difference(before) == [uid()].toSet()
+        && before.difference(after).size() == 0
+        && request.resource.data.get('memberLinks', {}).diff(resource.data.get('memberLinks', {})).affectedKeys().hasOnly([uid()]);
+    }
+    function leaveOnly() {
+      let before = resource.data.memberUids.toSet();
+      let after = request.resource.data.memberUids.toSet();
+      return changedOnlyMembership()
+        && resource.data.createdBy != uid()
+        && before.difference(after) == [uid()].toSet()
+        && after.difference(before).size() == 0
+        && request.resource.data.get('memberLinks', {}).diff(resource.data.get('memberLinks', {})).affectedKeys().hasOnly([uid()]);
+    }
+
+    // Invite codes: anyone signed in can look up ONE code (get), nobody can list them all.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && code.size() == 6
+        && groupDoc(request.resource.data.groupId).data.createdBy == uid();
+      // Members keep the group name and member list on the invite up to date.
+      allow update: if isMember(resource.data.groupId)
+        && request.resource.data.groupId == resource.data.groupId
+        && request.resource.data.createdBy == resource.data.createdBy;
+      allow delete: if signedIn() && groupDoc(resource.data.groupId).data.createdBy == uid();
+    }
+
+    // Expenses: every member of the expense's group can read, add, edit and delete them.
+    match /expenses/{expenseId} {
+      allow read: if isMember(resource.data.groupId);
+      allow create: if isMember(request.resource.data.groupId)
+        && request.resource.data.createdBy == uid()
+        && request.resource.data.amount is number && request.resource.data.amount > 0;
+      allow update: if isMember(resource.data.groupId)
+        && request.resource.data.groupId == resource.data.groupId
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.amount is number && request.resource.data.amount > 0;
+      allow delete: if isMember(resource.data.groupId);
+    }
+
+    // Feedback is stored in the Realtime Database, not Firestore.
+  }
+}
